@@ -1,0 +1,11 @@
+
+[
+    {
+        "title": "Example Game",
+        "link": "Games/index.html"
+    },
+    {
+        "title": "Another Game",
+        "link": "Games/another-game/index.html"
+    }
+]
