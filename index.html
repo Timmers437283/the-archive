@@ -31,47 +31,53 @@
             object-fit: contain;
         }
 
-        .back-button {
-            display: block;
-            margin: 18px auto 0;
-            padding: 0;
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 22px;
+        }
+
+        .tab {
             background: none;
             border: none;
+            padding: 0 0 5px;
             color: #888;
             font-family: Arial, sans-serif;
-            font-size: 13px;
+            font-size: 14px;
             cursor: pointer;
             text-decoration: none;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
         }
 
-        .back-button:hover {
+        .tab:hover {
+            color: white;
+        }
+
+        .tab.active {
             color: white;
             text-decoration: underline;
+            text-underline-offset: 5px;
         }
 
-        .changelog {
+        .content {
             max-width: 650px;
-            margin: 55px auto 0;
+            margin: 45px auto 0;
             padding: 0 20px;
         }
 
-        .log {
-            padding: 17px 0;
-            text-align: left;
+        .game {
+            padding: 12px 0;
         }
 
-        .log-count {
-            color: #777;
-            font-size: 13px;
-            margin-bottom: 8px;
-        }
-
-        .log-text {
+        .game a {
             color: #ddd;
             font-size: 15px;
-            line-height: 1.5;
+            text-decoration: none;
+        }
+
+        .game a:hover {
+            color: white;
+            text-decoration: underline;
         }
 
         .error-message {
@@ -89,60 +95,79 @@
         <span>The Archive</span>
     </div>
 
-    <button class="back-button" onclick="location.href='index.html'">back</button>
+    <nav class="tabs">
+        <button class="tab active" data-tab="games">Games</button>
+        <button class="tab" data-tab="media">Media</button>
+        <button class="tab" onclick="location.href='chlog.html'">Logs</button>
+    </nav>
 
-    <main class="changelog">
-        <div id="logs"></div>
+    <main class="content">
+        <div id="games"></div>
+        <div id="media" style="display: none;"></div>
     </main>
 
     <script>
-        async function loadLogs() {
-            const container = document.getElementById("logs");
+        const tabs = document.querySelectorAll(".tab");
+        const gamesContainer = document.getElementById("games");
+        const mediaContainer = document.getElementById("media");
 
+        tabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                if (!tab.dataset.tab) return;
+
+                tabs.forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
+
+                gamesContainer.style.display =
+                    tab.dataset.tab === "games" ? "block" : "none";
+
+                mediaContainer.style.display =
+                    tab.dataset.tab === "media" ? "block" : "none";
+            });
+        });
+
+        async function loadGames() {
             try {
-                const response = await fetch("logs.json");
+                const response = await fetch("games.json");
 
                 if (!response.ok) {
-                    throw new Error("Could not load logs.json");
+                    throw new Error("games.json not found");
                 }
 
-                const logs = await response.json();
+                const games = await response.json();
 
-                if (!Array.isArray(logs)) {
-                    throw new Error("Invalid logs format");
+                if (!Array.isArray(games)) {
+                    throw new Error("Invalid games.json format");
                 }
 
-                logs.slice().reverse().forEach(log => {
+                gamesContainer.innerHTML = "";
+
+                games.forEach(game => {
                     const entry = document.createElement("div");
-                    entry.className = "log";
+                    entry.className = "game";
 
-                    const count = document.createElement("div");
-                    count.className = "log-count";
-                    count.textContent = log.count;
+                    const link = document.createElement("a");
+                    link.textContent = game.title;
+                    link.href = game.link;
 
-                    const text = document.createElement("div");
-                    text.className = "log-text";
-                    text.textContent = log.text;
-
-                    entry.appendChild(count);
-                    entry.appendChild(text);
-                    container.appendChild(entry);
+                    entry.appendChild(link);
+                    gamesContainer.appendChild(entry);
                 });
 
             } catch (error) {
-                container.innerHTML = "";
+                gamesContainer.innerHTML = "";
 
                 const message = document.createElement("div");
                 message.className = "error-message";
-                message.textContent = "error with loading";
+                message.textContent = "games.json cant be found";
 
-                container.appendChild(message);
+                gamesContainer.appendChild(message);
 
                 console.error(error);
             }
         }
 
-        loadLogs();
+        loadGames();
     </script>
 
 </body>
