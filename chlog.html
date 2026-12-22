@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archive</title>
+    <link rel="icon" type="image/x-icon" href="assets/img/fav.png">
+
+    <style>
+        body {
+            margin: 0;
+            background-color: rgb(8, 8, 8);
+            font-family: Arial, sans-serif;
+            color: white;
+        }
+
+        .archive-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding-top: 35px;
+            font-size: 32px;
+            font-weight: 600;
+        }
+
+        .archive-title img {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+        }
+
+        .back-button {
+            display: block;
+            margin: 18px auto 0;
+            padding: 0;
+            background: none;
+            border: none;
+            color: #888;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .back-button:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .changelog {
+            max-width: 650px;
+            margin: 55px auto 0;
+            padding: 0 20px;
+        }
+
+        .log {
+            padding: 17px 0;
+            text-align: left;
+        }
+
+        .log-count {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .log-text {
+            color: #ddd;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .error-message {
+            color: #444;
+            font-size: 14px;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="archive-title">
+        <img src="assets/img/fav.png" alt="">
+        <span>The Archive</span>
+    </div>
+
+    <button class="back-button" onclick="location.href='index.html'">back</button>
+
+    <main class="changelog">
+        <div id="logs"></div>
+    </main>
+
+    <script>
+        async function loadLogs() {
+            const container = document.getElementById("logs");
+
+            try {
+                const response = await fetch("logs.json");
+
+                if (!response.ok) {
+                    throw new Error("Could not load logs.json");
+                }
+
+                const logs = await response.json();
+
+                if (!Array.isArray(logs)) {
+                    throw new Error("Invalid logs format");
+                }
+
+                logs.slice().reverse().forEach(log => {
+                    const entry = document.createElement("div");
+                    entry.className = "log";
+
+                    const count = document.createElement("div");
+                    count.className = "log-count";
+                    count.textContent = log.count;
+
+                    const text = document.createElement("div");
+                    text.className = "log-text";
+                    text.textContent = log.text;
+
+                    entry.appendChild(count);
+                    entry.appendChild(text);
+                    container.appendChild(entry);
+                });
+
+            } catch (error) {
+                container.innerHTML = "";
+
+                const message = document.createElement("div");
+                message.className = "error-message";
+                message.textContent = "error with loading";
+
+                container.appendChild(message);
+
+                console.error(error);
+            }
+        }
+
+        loadLogs();
+    </script>
+
+</body>
+</html>
