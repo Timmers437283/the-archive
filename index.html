@@ -41,11 +41,20 @@
             font-family: Arial, sans-serif;
             font-size: 13px;
             cursor: pointer;
+            text-decoration: none;
+            outline: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
             transition: color 0.2s;
         }
 
-        .back-button:hover {
+        .back-button:hover,
+        .back-button:focus,
+        .back-button:active {
             color: white;
+            text-decoration: none;
+            outline: none;
+            background: none;
         }
 
         .changelog {
@@ -54,16 +63,8 @@
             padding: 0 20px;
         }
 
-        .changelog h1 {
-            font-size: 27px;
-            font-weight: 600;
-            text-align: center;
-            margin: 0 0 25px;
-        }
-
         .log {
             padding: 17px 0;
-            border-bottom: 1px solid #202020;
             text-align: left;
         }
 
@@ -103,7 +104,6 @@
     <button class="back-button" onclick="history.back()">back</button>
 
     <main class="changelog">
-        <h1>Changelog</h1>
         <div id="logs"></div>
     </main>
 
