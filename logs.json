@@ -3,5 +3,9 @@
     {
         "count": "1",
         "text": "base website n stuff"
+    },
+    {
+        "count": "1.10",
+        "text": "added game launcher with just cdn and fastly rn more later"
     }
 ]
