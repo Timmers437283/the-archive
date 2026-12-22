@@ -34,18 +34,17 @@
         .back-button {
             display: block;
             margin: 18px auto 0;
-            padding: 7px 18px;
-            background: #222;
-            color: #999;
-            border: 1px solid #303030;
-            border-radius: 5px;
+            padding: 0;
+            background: none;
+            border: none;
+            color: #888;
+            font-family: Arial, sans-serif;
             font-size: 13px;
             cursor: pointer;
-            transition: background 0.2s, color 0.2s;
+            transition: color 0.2s;
         }
 
         .back-button:hover {
-            background: #303030;
             color: white;
         }
 
@@ -58,12 +57,14 @@
         .changelog h1 {
             font-size: 27px;
             font-weight: 600;
+            text-align: center;
             margin: 0 0 25px;
         }
 
         .log {
             padding: 17px 0;
             border-bottom: 1px solid #202020;
+            text-align: left;
         }
 
         .log-count {
@@ -76,6 +77,13 @@
             color: #ddd;
             font-size: 15px;
             line-height: 1.5;
+        }
+
+        .error-message {
+            color: #444;
+            font-size: 14px;
+            font-style: italic;
+            text-align: left;
         }
 
         @media (max-width: 600px) {
@@ -112,6 +120,10 @@
 
                 const logs = await response.json();
 
+                if (!Array.isArray(logs)) {
+                    throw new Error("Invalid logs format");
+                }
+
                 logs.slice().reverse().forEach(log => {
                     const entry = document.createElement("div");
                     entry.className = "log";
@@ -130,7 +142,14 @@
                 });
 
             } catch (error) {
-                container.textContent = "Unable to load changelog.";
+                container.innerHTML = "";
+
+                const message = document.createElement("div");
+                message.className = "error-message";
+                message.textContent = "error with loading";
+
+                container.appendChild(message);
+
                 console.error(error);
             }
         }
