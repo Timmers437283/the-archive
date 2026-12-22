@@ -42,21 +42,13 @@
             font-size: 13px;
             cursor: pointer;
             text-decoration: none;
-            outline: none;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
-            transition: color 0.2s;
         }
 
         .back-button:hover {
             color: white;
             text-decoration: underline;
-        }
-
-        .back-button:focus,
-        .back-button:active {
-            outline: none;
-            background: none;
         }
 
         .changelog {
@@ -86,24 +78,18 @@
             color: #444;
             font-size: 14px;
             font-style: italic;
-            text-align: left;
-        }
-
-        @media (max-width: 600px) {
-            .changelog {
-                margin-top: 40px;
-            }
         }
     </style>
 </head>
 
 <body>
+
     <div class="archive-title">
         <img src="assets/img/fav.png" alt="">
         <span>The Archive</span>
     </div>
 
-    <button class="back-button" onclick="history.back()">back</button>
+    <button class="back-button" onclick="location.href='index.html'">back</button>
 
     <main class="changelog">
         <div id="logs"></div>
@@ -158,5 +144,6 @@
 
         loadLogs();
     </script>
+
 </body>
 </html>
