@@ -85,6 +85,68 @@
             font-size: 14px;
             font-style: italic;
         }
+
+        /* Game launcher */
+
+        body.launcher {
+            background: rgb(5, 5, 5);
+        }
+
+        .launcher-container {
+            padding: 35px 20px;
+            text-align: center;
+        }
+
+        .launcher-title {
+            font-size: 22px;
+            font-weight: 400;
+            margin: 0;
+        }
+
+        .launcher-options {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            margin-top: 35px;
+        }
+
+        .launcher-option {
+            background: none;
+            border: none;
+            color: #999;
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .launcher-option:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .launcher-back {
+            display: block;
+            margin: 35px auto 0;
+            background: none;
+            border: none;
+            color: #666;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .launcher-back:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .launcher-error {
+            margin-top: 35px;
+            color: #444;
+            font-size: 14px;
+            font-style: italic;
+        }
     </style>
 </head>
 
@@ -111,6 +173,10 @@
         const gamesContainer = document.getElementById("games");
         const mediaContainer = document.getElementById("media");
 
+        let selectedGame = null;
+
+        // Navigation tabs
+
         tabs.forEach(tab => {
             tab.addEventListener("click", () => {
                 if (!tab.dataset.tab) return;
@@ -125,6 +191,8 @@
                     tab.dataset.tab === "media" ? "block" : "none";
             });
         });
+
+        // Load games
 
         async function loadGames() {
             try {
@@ -150,6 +218,12 @@
                     link.textContent = game.title;
                     link.href = game.link;
 
+                    link.addEventListener("click", event => {
+                        event.preventDefault();
+                        selectedGame = game;
+                        showLauncher();
+                    });
+
                     entry.appendChild(link);
                     gamesContainer.appendChild(entry);
                 });
@@ -164,6 +238,130 @@
                 gamesContainer.appendChild(message);
 
                 console.error(error);
+            }
+        }
+
+        // Show game launcher
+
+        function showLauncher() {
+            document.body.className = "launcher";
+
+            document.body.innerHTML = `
+                <main class="launcher-container">
+                    <h1 class="launcher-title">
+                        How do you want to run this game?
+                    </h1>
+
+                    <div class="launcher-options">
+                        <button class="launcher-option" id="cdn">
+                            CDN
+                        </button>
+
+                        <button class="launcher-option" id="fastly">
+                            Fastly
+                        </button>
+                    </div>
+
+                    <button class="launcher-back" id="launcher-back">
+                        back
+                    </button>
+                </main>
+            `;
+
+            document.getElementById("cdn").addEventListener("click", () => {
+                runGame("cdn");
+            });
+
+            document.getElementById("fastly").addEventListener("click", () => {
+                runGame("fastly");
+            });
+
+            document.getElementById("launcher-back").addEventListener("click", () => {
+                location.reload();
+            });
+        }
+
+        // Run selected game
+
+        async function runGame(method) {
+            if (!selectedGame || !selectedGame.link) return;
+
+            const gameURL = new URL(
+                selectedGame.link,
+                window.location.href
+            );
+
+            // Normal CDN: open the game exactly as it is.
+
+            if (method === "cdn") {
+                window.location.href = gameURL.href;
+                return;
+            }
+
+            // Fastly: fetch HTML and replace CDN addresses.
+
+            if (method === "fastly") {
+                document.body.innerHTML = `
+                    <main class="launcher-container">
+                        <h1 class="launcher-title">Loading game...</h1>
+                    </main>
+                `;
+
+                try {
+                    const response = await fetch(gameURL.href);
+
+                    if (!response.ok) {
+                        throw new Error(
+                            "Could not load game: HTTP " + response.status
+                        );
+                    }
+
+                    let html = await response.text();
+
+                    // Change every jsDelivr CDN instance.
+
+                    html = html.replaceAll(
+                        "cdn.jsdelivr.net",
+                        "fastly.jsdelivr.net"
+                    );
+
+                    // Preserve the game's original relative asset paths.
+
+                    html = html.replace(/<base\b[^>]*>/i, "");
+
+                    const baseTag =
+                        `<base href="${gameURL.href.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">`;
+
+                    if (/<head\b[^>]*>/i.test(html)) {
+                        html = html.replace(
+                            /<head\b[^>]*>/i,
+                            match => match + baseTag
+                        );
+                    } else {
+                        html = baseTag + html;
+                    }
+
+                    // Load the modified game HTML.
+
+                    document.open();
+                    document.write(html);
+                    document.close();
+
+                } catch (error) {
+                    document.body.innerHTML = `
+                        <main class="launcher-container">
+                            <p class="launcher-error">
+                                error with loading game
+                            </p>
+                            <button class="launcher-back"
+                                onclick="location.reload()">
+                                back
+                            </button>
+                        </main>
+                    `;
+
+                    console.error(error);
+                }
             }
         }
 
