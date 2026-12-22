@@ -30,6 +30,59 @@
             height: 36px;
             object-fit: contain;
         }
+
+        .back-button {
+            display: block;
+            margin: 18px auto 0;
+            padding: 7px 18px;
+            background: #222;
+            color: #999;
+            border: 1px solid #303030;
+            border-radius: 5px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .back-button:hover {
+            background: #303030;
+            color: white;
+        }
+
+        .changelog {
+            max-width: 650px;
+            margin: 55px auto 0;
+            padding: 0 20px;
+        }
+
+        .changelog h1 {
+            font-size: 27px;
+            font-weight: 600;
+            margin: 0 0 25px;
+        }
+
+        .log {
+            padding: 17px 0;
+            border-bottom: 1px solid #202020;
+        }
+
+        .log-count {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .log-text {
+            color: #ddd;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            .changelog {
+                margin-top: 40px;
+            }
+        }
     </style>
 </head>
 
@@ -38,5 +91,51 @@
         <img src="assets/img/fav.png" alt="">
         <span>The Archive</span>
     </div>
+
+    <button class="back-button" onclick="history.back()">back</button>
+
+    <main class="changelog">
+        <h1>Changelog</h1>
+        <div id="logs"></div>
+    </main>
+
+    <script>
+        async function loadLogs() {
+            const container = document.getElementById("logs");
+
+            try {
+                const response = await fetch("logs.json");
+
+                if (!response.ok) {
+                    throw new Error("Could not load logs.json");
+                }
+
+                const logs = await response.json();
+
+                logs.slice().reverse().forEach(log => {
+                    const entry = document.createElement("div");
+                    entry.className = "log";
+
+                    const count = document.createElement("div");
+                    count.className = "log-count";
+                    count.textContent = log.count;
+
+                    const text = document.createElement("div");
+                    text.className = "log-text";
+                    text.textContent = log.text;
+
+                    entry.appendChild(count);
+                    entry.appendChild(text);
+                    container.appendChild(entry);
+                });
+
+            } catch (error) {
+                container.textContent = "Unable to load changelog.";
+                console.error(error);
+            }
+        }
+
+        loadLogs();
+    </script>
 </body>
 </html>
