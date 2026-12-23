@@ -31,11 +31,48 @@
             object-fit: contain;
         }
 
+        .search-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .search-button {
+            background: none;
+            border: none;
+            color: #888;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .search-button:hover {
+            color: white;
+        }
+
+        .search-input {
+            display: none;
+            width: 220px;
+            padding: 9px 12px;
+            margin-top: 10px;
+            background: #111;
+            border: 1px solid #252525;
+            outline: none;
+            color: white;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            border-color: #555;
+        }
+
         .tabs {
             display: flex;
             justify-content: center;
             gap: 25px;
-            margin-top: 22px;
+            margin-top: 18px;
         }
 
         .tab {
@@ -157,6 +194,22 @@
         <span>The Archive</span>
     </div>
 
+    <div class="search-container">
+        <div>
+            <button class="search-button" id="search-button">
+                Search
+            </button>
+
+            <input
+                type="text"
+                class="search-input"
+                id="search-input"
+                placeholder="Search games..."
+                autocomplete="off"
+            >
+        </div>
+    </div>
+
     <nav class="tabs">
         <button class="tab active" data-tab="games">Games</button>
         <button class="tab" data-tab="media">Media</button>
@@ -173,7 +226,41 @@
         const gamesContainer = document.getElementById("games");
         const mediaContainer = document.getElementById("media");
 
+        const searchButton = document.getElementById("search-button");
+        const searchInput = document.getElementById("search-input");
+
         let selectedGame = null;
+
+        // Search toggle
+
+        searchButton.addEventListener("click", () => {
+            const isVisible = searchInput.style.display === "block";
+
+            searchInput.style.display = isVisible ? "none" : "block";
+            searchButton.textContent = isVisible ? "Search" : "Close search";
+
+            if (!isVisible) {
+                searchInput.focus();
+            } else {
+                searchInput.value = "";
+                filterGames("");
+            }
+        });
+
+        // Search games
+
+        function filterGames(query) {
+            const search = query.toLowerCase().trim();
+
+            document.querySelectorAll(".game").forEach(game => {
+                const title = game.textContent.toLowerCase();
+                game.style.display = title.includes(search) ? "" : "none";
+            });
+        }
+
+        searchInput.addEventListener("input", () => {
+            filterGames(searchInput.value);
+        });
 
         // Navigation tabs
 
@@ -291,14 +378,14 @@
                 window.location.href
             );
 
-            // Normal CDN: open the game exactly as it is.
+            // Normal CDN
 
             if (method === "cdn") {
                 window.location.href = gameURL.href;
                 return;
             }
 
-            // Fastly: fetch HTML and replace CDN addresses.
+            // Fastly
 
             if (method === "fastly") {
                 document.body.innerHTML = `
@@ -318,14 +405,10 @@
 
                     let html = await response.text();
 
-                    // Change every jsDelivr CDN instance.
-
                     html = html.replaceAll(
                         "cdn.jsdelivr.net",
                         "fastly.jsdelivr.net"
                     );
-
-                    // Preserve the game's original relative asset paths.
 
                     html = html.replace(/<base\b[^>]*>/i, "");
 
@@ -340,8 +423,6 @@
                     } else {
                         html = baseTag + html;
                     }
-
-                    // Load the modified game HTML.
 
                     document.open();
                     document.write(html);
